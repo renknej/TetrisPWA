@@ -102,7 +102,7 @@ function showIdleOverlay(): void {
       <p>Form folgt Funktion. Wischen, tippen, stapeln.</p>
       <button class="btn-primary" type="button" data-overlay-action="start">Spielen</button>
       <p class="overlay-best">Best ${best}</p>
-      <p class="overlay-hint">Tippen: drehen · Doppeltippen: Drop<br />Ziehen: links / rechts / runter · ↑: Hold<span class="hint-keys"><br />Tastatur: ← → ↑ ↓, Leertaste, C</span></p>
+      <p class="overlay-hint">Tippen: drehen · Halten: Drop<br />Ziehen: links / rechts / runter · ↑: Hold<span class="hint-keys"><br />Tastatur: ← → ↑ ↓, Leertaste, C</span></p>
     </div>
   `);
 }
@@ -309,6 +309,33 @@ overlay.addEventListener('change', (e) => {
     saveSettings(settings);
   }
 });
+
+// Doppel-Tap-Zoom und Pinch-Zoom zuverlässig unterbinden (iOS/Android)
+for (const type of ['gesturestart', 'gesturechange', 'gestureend'] as const) {
+  document.addEventListener(type, (e) => e.preventDefault());
+}
+document.addEventListener('dblclick', (e) => e.preventDefault(), { passive: false });
+for (const type of ['touchstart', 'touchmove', 'touchend'] as const) {
+  canvas.addEventListener(
+    type,
+    (e) => {
+      if (type === 'touchmove' || e.touches.length > 0 || type === 'touchend') e.preventDefault();
+    },
+    { passive: false },
+  );
+}
+let lastTouchEnd = 0;
+document.addEventListener(
+  'touchend',
+  (e) => {
+    const target = e.target as HTMLElement | null;
+    if (target?.closest('button, input, label, a')) return;
+    const now = performance.now();
+    if (now - lastTouchEnd < 380) e.preventDefault();
+    lastTouchEnd = now;
+  },
+  { passive: false },
+);
 
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) {

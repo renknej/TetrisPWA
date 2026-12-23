@@ -8,7 +8,7 @@ Tetris als installierbare PWA (Progressive Web App) im Stil des Bauhaus der 1920
 
 - Vollständige Tetris-Guideline-Mechanik: SRS-Rotation mit Wall Kicks, 7-Bag-Randomizer, Hold, Ghost-Teil, Next-Vorschau (5), Lock Delay mit Move-Resets, Soft/Hard Drop, Combo, Back-to-Back und T-Spin-Erkennung
 - Level-System mit Guideline-Gravitation und -Punktewertung, Highscore lokal gespeichert
-- Reine Touch-Bedienung auf dem Spielfeld (keine On-Screen-Buttons), Spielfeld füllt die gesamte untere Displayfläche; Double-Tap-Zoom ist deaktiviert
+- Reine Touch-Bedienung auf dem Spielfeld (keine On-Screen-Buttons), Spielfeld füllt die gesamte untere Displayfläche; Doppel-Tap- und Pinch-Zoom sind deaktiviert
 - Tastatursteuerung für Desktop
 - Installierbar als PWA, offline spielbar (Service Worker via Workbox), Icons und Manifest inklusive
 - Klang über WebAudio-Synth (abschaltbar), dezente Haptik auf Android
@@ -21,7 +21,7 @@ Tetris als installierbare PWA (Progressive Web App) im Stil des Bauhaus der 1920
 | Geste auf dem Spielfeld | Aktion |
 | --- | --- |
 | 1× tippen | Im Uhrzeigersinn drehen |
-| 2× schnell tippen (Double Tap) | Hard Drop (fallen lassen) |
+| Lange tippen (gedrückt halten, ohne zu ziehen) | Hard Drop (sofort fallen lassen) |
 | Horizontal ziehen | Verschieben (schrittweise pro Zelle) |
 | Nach unten ziehen | Soft Drop (schrittweise) |
 | Schneller Flick nach unten | Hard Drop |
@@ -70,7 +70,7 @@ src/
     renderer.ts      Canvas-Rendering für Feld, Ghost, Clear-Animation, Hold/Next
   input/
     keyboard.ts      Tastatur (Desktop)
-    touch.ts         Gesten auf dem Spielfeld (Tippen, Double Tap, Ziehen)
+    touch.ts         Gesten auf dem Spielfeld (Tippen, langes Tippen, Ziehen)
   audio.ts           WebAudio-Synth
   storage.ts         Einstellungen und Highscore (localStorage)
   main.ts            Verdrahtung, UI-Overlays, Game-Loop
