@@ -2,7 +2,6 @@ import './style.css';
 import { registerSW } from 'virtual:pwa-register';
 import { SoundBoard } from './audio';
 import { GameEngine, type EngineEvent } from './game/engine';
-import { attachHoldButton, attachTapButton } from './input/buttons';
 import { attachKeyboard, type HeldState } from './input/keyboard';
 import { attachBoardGestures } from './input/touch';
 import { Renderer } from './render/renderer';
@@ -34,7 +33,6 @@ const sound = new SoundBoard();
 sound.enabled = settings.sound;
 
 const kbHeld: HeldState = { left: false, right: false, softDrop: false };
-const btnHeld: HeldState = { left: false, right: false, softDrop: false };
 
 const renderer = new Renderer(canvas, holdCanvas, nextCanvas);
 const engine = new GameEngine(onEngineEvent);
@@ -54,16 +52,14 @@ function vibrate(pattern: number | number[]): void {
 
 function syncHeld(): void {
   engine.setInput({
-    left: kbHeld.left || btnHeld.left,
-    right: kbHeld.right || btnHeld.right,
-    softDrop: kbHeld.softDrop || btnHeld.softDrop,
+    left: kbHeld.left,
+    right: kbHeld.right,
+    softDrop: kbHeld.softDrop,
   });
 }
 
 function resetHeld(): void {
   kbHeld.left = kbHeld.right = kbHeld.softDrop = false;
-  btnHeld.left = btnHeld.right = btnHeld.softDrop = false;
-  document.querySelectorAll('.btn.is-active').forEach((b) => b.classList.remove('is-active'));
   syncHeld();
 }
 
@@ -106,7 +102,7 @@ function showIdleOverlay(): void {
       <p>Form folgt Funktion. Wischen, tippen, stapeln.</p>
       <button class="btn-primary" type="button" data-overlay-action="start">Spielen</button>
       <p class="overlay-best">Best ${best}</p>
-      <p class="overlay-hint">Tippen: drehen · Wischen: bewegen<br />Flick ↓: Hard Drop · ↑: Hold<span class="hint-keys"><br />Tastatur: ← → ↑ ↓, Leertaste, C</span></p>
+      <p class="overlay-hint">Tippen: drehen · Doppeltippen: Drop<br />Ziehen: links / rechts / runter · ↑: Hold<span class="hint-keys"><br />Tastatur: ← → ↑ ↓, Leertaste, C</span></p>
     </div>
   `);
 }
@@ -280,67 +276,6 @@ attachBoardGestures(canvas, {
     engine.holdPiece();
   },
   getThreshold: () => Math.max(20, renderer.cellSize * 0.72),
-});
-
-const qBtn = (action: string) => document.querySelector<HTMLButtonElement>(`[data-action="${action}"]`);
-
-const leftBtn = qBtn('left')!;
-attachHoldButton(
-  leftBtn,
-  () => {
-    sound.unlock();
-    btnHeld.left = true;
-    syncHeld();
-  },
-  () => {
-    btnHeld.left = false;
-    syncHeld();
-  },
-);
-
-const rightBtn = qBtn('right')!;
-attachHoldButton(
-  rightBtn,
-  () => {
-    sound.unlock();
-    btnHeld.right = true;
-    syncHeld();
-  },
-  () => {
-    btnHeld.right = false;
-    syncHeld();
-  },
-);
-
-const softBtn = qBtn('soft-drop')!;
-attachHoldButton(
-  softBtn,
-  () => {
-    sound.unlock();
-    btnHeld.softDrop = true;
-    syncHeld();
-  },
-  () => {
-    btnHeld.softDrop = false;
-    syncHeld();
-  },
-);
-
-attachTapButton(qBtn('rotate-cw')!, () => {
-  sound.unlock();
-  engine.rotate(1);
-});
-attachTapButton(qBtn('rotate-ccw')!, () => {
-  sound.unlock();
-  engine.rotate(-1);
-});
-attachTapButton(qBtn('hard-drop')!, () => {
-  sound.unlock();
-  engine.hardDrop();
-});
-attachTapButton(qBtn('hold')!, () => {
-  sound.unlock();
-  engine.holdPiece();
 });
 
 // ------------------------------------------------------------------ Buttons

@@ -8,7 +8,7 @@ Tetris als installierbare PWA (Progressive Web App) im Stil des Bauhaus der 1920
 
 - Vollständige Tetris-Guideline-Mechanik: SRS-Rotation mit Wall Kicks, 7-Bag-Randomizer, Hold, Ghost-Teil, Next-Vorschau (5), Lock Delay mit Move-Resets, Soft/Hard Drop, Combo, Back-to-Back und T-Spin-Erkennung
 - Level-System mit Guideline-Gravitation und -Punktewertung, Highscore lokal gespeichert
-- Mobile-First-Bedienung: Gesten auf dem Spielfeld **und** große On-Screen-Buttons
+- Reine Touch-Bedienung auf dem Spielfeld (keine On-Screen-Buttons), Spielfeld füllt die gesamte untere Displayfläche; Double-Tap-Zoom ist deaktiviert
 - Tastatursteuerung für Desktop
 - Installierbar als PWA, offline spielbar (Service Worker via Workbox), Icons und Manifest inklusive
 - Klang über WebAudio-Synth (abschaltbar), dezente Haptik auf Android
@@ -20,13 +20,14 @@ Tetris als installierbare PWA (Progressive Web App) im Stil des Bauhaus der 1920
 
 | Geste auf dem Spielfeld | Aktion |
 | --- | --- |
-| Tippen | Im Uhrzeigersinn drehen |
-| Horizontal wischen | Verschieben (schrittweise pro Zelle) |
-| Langsam nach unten wischen | Soft Drop |
+| 1× tippen | Im Uhrzeigersinn drehen |
+| 2× schnell tippen (Double Tap) | Hard Drop (fallen lassen) |
+| Horizontal ziehen | Verschieben (schrittweise pro Zelle) |
+| Nach unten ziehen | Soft Drop (schrittweise) |
 | Schneller Flick nach unten | Hard Drop |
 | Nach oben wischen | Hold |
 
-Alternativ die Buttons unter dem Spielfeld nutzen (Links, Rechts, Runter gedrückt halten; Drehen, Drop, Hold). Gesten lassen sich in der Pause deaktivieren.
+Es werden keine Tasten unter dem Spielfeld eingeblendet – die gesamte untere Displayfläche gehört dem Spielfeld. Gesten lassen sich in der Pause deaktivieren.
 
 ### Tastatur
 
@@ -68,9 +69,8 @@ src/
     theme.ts         Bauhaus-Palette und Teilfarben
     renderer.ts      Canvas-Rendering für Feld, Ghost, Clear-Animation, Hold/Next
   input/
-    keyboard.ts      Tastatur
-    touch.ts         Gesten auf dem Spielfeld
-    buttons.ts       On-Screen-Buttons (Halten & Tippen)
+    keyboard.ts      Tastatur (Desktop)
+    touch.ts         Gesten auf dem Spielfeld (Tippen, Double Tap, Ziehen)
   audio.ts           WebAudio-Synth
   storage.ts         Einstellungen und Highscore (localStorage)
   main.ts            Verdrahtung, UI-Overlays, Game-Loop

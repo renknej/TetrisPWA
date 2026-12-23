@@ -7,31 +7,38 @@ export interface GestureHandlers {
   getThreshold(): number;
 }
 
+const TAP_SLOP = 14;
+const DOUBLE_TAP_MS = 320;
+const DOUBLE_TAP_DIST = 48;
+
 /**
- * Gesten direkt auf dem Spielfeld:
- * - Tippen: im Uhrzeigersinn drehen
- * - horiz. Wischen: verschieben (schrittweise pro Zelle)
- * - Wischen nach unten: Soft Drop; schnelles Flick nach unten: Hard Drop
- * - Wischen nach oben: Hold
+ * Reine Touch-Steuerung direkt auf dem Spielfeld:
+ * - 1× tippen: im Uhrzeigersinn drehen
+ * - 2× schnell tippen (Double Tap): Hard Drop
+ * - horizontal ziehen: verschieben (schrittweise pro Zelle)
+ * - nach unten ziehen: Soft Drop (schrittweise)
+ * - schneller Flick nach unten: Hard Drop
+ * - nach oben wischen: Hold
  */
 export function attachBoardGestures(el: HTMLElement, handlers: GestureHandlers): void {
   let pointerId: number | null = null;
   let startX = 0;
   let startY = 0;
-  let startT = 0;
+  let startTime = 0;
   let lastX = 0;
   let lastY = 0;
   let accX = 0;
   let accY = 0;
   let moved = false;
-  let dropped = false;
+  let lastTapTime = 0;
+  let lastTapX = 0;
+  let lastTapY = 0;
 
   const reset = () => {
     pointerId = null;
     accX = 0;
     accY = 0;
     moved = false;
-    dropped = false;
   };
 
   el.addEventListener('pointerdown', (e: PointerEvent) => {
@@ -40,15 +47,14 @@ export function attachBoardGestures(el: HTMLElement, handlers: GestureHandlers):
     pointerId = e.pointerId;
     startX = lastX = e.clientX;
     startY = lastY = e.clientY;
-    startT = performance.now();
+    startTime = performance.now();
     accX = 0;
     accY = 0;
     moved = false;
-    dropped = false;
     try {
       el.setPointerCapture(e.pointerId);
     } catch {
-      /* optional */
+      /* Pointer-Capture ist optional */
     }
   });
 
@@ -81,38 +87,53 @@ export function attachBoardGestures(el: HTMLElement, handlers: GestureHandlers):
 
   const finish = (e: PointerEvent) => {
     if (e.pointerId !== pointerId) return;
-    const duration = Math.max(1, performance.now() - startT);
-    const totalX = e.clientX - startX;
-    const totalY = e.clientY - startY;
+    const x = e.clientX;
+    const y = e.clientY;
+    const duration = Math.max(1, performance.now() - startTime);
+    const totalX = x - startX;
+    const totalY = y - startY;
     const velocityY = totalY / duration;
-    const pointerType = e.pointerType;
+    const wasMoved = moved;
     reset();
 
-    if (dropped) return;
-
-    if (pointerType !== 'mouse' || moved) {
-      // Kräftiger Flick nach unten → Hard Drop
-      if (totalY > 70 && velocityY > 0.55 && Math.abs(totalY) > Math.abs(totalX) * 1.2) {
+    // Tipp ohne Bewegung
+    if (!wasMoved && Math.abs(totalX) < TAP_SLOP && Math.abs(totalY) < TAP_SLOP) {
+      const now = performance.now();
+      const isDoubleTap =
+        now - lastTapTime < DOUBLE_TAP_MS &&
+        Math.hypot(x - lastTapX, y - lastTapY) < DOUBLE_TAP_DIST;
+      if (isDoubleTap) {
+        lastTapTime = 0;
         handlers.hardDrop();
         return;
       }
-      // Wischen nach oben → Hold
-      if (totalY < -55 && Math.abs(totalY) > Math.abs(totalX) * 1.2) {
-        handlers.hold();
-        return;
-      }
+      lastTapTime = now;
+      lastTapX = x;
+      lastTapY = y;
+      handlers.rotateCW();
+      return;
     }
 
-    // Kurzer Tipp ohne Bewegung → drehen
-    if (!moved && Math.abs(totalX) < 14 && Math.abs(totalY) < 14 && duration < 320) {
-      handlers.rotateCW();
+    // Kräftiger Flick nach unten → Hard Drop
+    if (totalY > 70 && velocityY > 0.55 && Math.abs(totalY) > Math.abs(totalX) * 1.2) {
+      lastTapTime = 0;
+      handlers.hardDrop();
+      return;
+    }
+    // Wischen nach oben → Hold
+    if (totalY < -55 && Math.abs(totalY) > Math.abs(totalX) * 1.2) {
+      lastTapTime = 0;
+      handlers.hold();
+      return;
     }
   };
 
-  el.addEventListener('pointerup', finish);
-  el.addEventListener('pointercancel', finish);
-  el.addEventListener('lostpointercapture', (e: PointerEvent) => {
+  const cancel = (e: PointerEvent) => {
     if (e.pointerId === pointerId) reset();
-  });
+  };
+
+  el.addEventListener('pointerup', finish);
+  el.addEventListener('pointercancel', cancel);
+  el.addEventListener('lostpointercapture', cancel);
   el.addEventListener('contextmenu', (e) => e.preventDefault());
 }
