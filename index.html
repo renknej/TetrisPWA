@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#F2EBDD" />
+    <meta
+      name="description"
+      content="Bauhaus Tetris – Tetris im Stil der 1920er Jahre. Installierbar als PWA für iPhone und Android."
+    />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="Tetris" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+    <title>Bauhaus Tetris</title>
+  </head>
+  <body>
+    <div class="bg-shapes" aria-hidden="true">
+      <span class="shape shape-circle"></span>
+      <span class="shape shape-square"></span>
+      <span class="shape shape-triangle"></span>
+      <span class="shape shape-bar"></span>
+      <span class="shape shape-ring"></span>
+    </div>
+
+    <div id="app">
+      <header class="topbar">
+        <div class="brand">
+          <svg class="brand-mark" viewBox="0 0 36 36" aria-hidden="true">
+            <rect x="1" y="1" width="15" height="15" fill="#D62828" />
+            <circle cx="26" cy="8.5" r="7.5" fill="#F2B705" />
+            <path d="M1 35 L18 19 L35 35 Z" fill="#1D4E89" />
+          </svg>
+          <div class="brand-text">
+            <h1>Tetris</h1>
+            <p>Bauhaus · 1920</p>
+          </div>
+        </div>
+        <div class="top-actions">
+          <button id="btn-sound" class="chip" type="button" aria-pressed="true">
+            Klang an
+          </button>
+          <button id="btn-pause" class="chip" type="button" disabled>
+            Pause
+          </button>
+        </div>
+      </header>
+
+      <main class="stage">
+        <aside class="side side-left">
+          <section class="panel panel-hold" aria-label="Hold">
+            <h2>Hold</h2>
+            <canvas id="hold-canvas"></canvas>
+          </section>
+          <section class="panel panel-stats" aria-label="Punktestand">
+            <div class="stat stat-score">
+              <span class="stat-label">Score</span>
+              <strong id="score">0</strong>
+            </div>
+            <div class="stat-group">
+              <div class="stat">
+                <span class="stat-label">Level</span>
+                <strong id="level">1</strong>
+              </div>
+              <div class="stat">
+                <span class="stat-label">Lines</span>
+                <strong id="lines">0</strong>
+              </div>
+            </div>
+          </section>
+          <section class="panel panel-keys" aria-label="Tastaturhinweise">
+            <h2>Tasten</h2>
+            <dl>
+              <div><dt>← →</dt><dd>Bewegen</dd></div>
+              <div><dt>↑ / X</dt><dd>Drehen</dd></div>
+              <div><dt>Z</dt><dd>Links drehen</dd></div>
+              <div><dt>↓</dt><dd>Soft Drop</dd></div>
+              <div><dt>Leertaste</dt><dd>Hard Drop</dd></div>
+              <div><dt>C</dt><dd>Hold</dd></div>
+              <div><dt>P</dt><dd>Pause</dd></div>
+            </dl>
+          </section>
+        </aside>
+
+        <div class="board-wrap">
+          <div class="board-frame">
+            <canvas id="board" aria-label="Tetris-Spielfeld"></canvas>
+            <div id="announce" class="announce" aria-live="polite"></div>
+            <div id="overlay" class="overlay"></div>
+          </div>
+        </div>
+
+        <aside class="side side-right">
+          <section class="panel panel-next" aria-label="Nächste Teile">
+            <h2>Next</h2>
+            <canvas id="next-canvas"></canvas>
+          </section>
+        </aside>
+
+        <footer class="controls" id="controls" aria-label="Steuerung">
+          <div class="control-row control-row-top">
+            <button class="btn btn-rotate" type="button" data-action="rotate-ccw" aria-label="Gegen den Uhrzeigersinn drehen">
+              <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 12 A8 8 0 1 0 12 4" fill="none" stroke="currentColor" stroke-width="2.6" />
+                <path d="M12.4 0.6 L6 4 L12.4 7.4 Z" fill="currentColor" />
+              </svg>
+              <span class="label">Drehen</span>
+            </button>
+            <button class="btn btn-rotate" type="button" data-action="rotate-cw" aria-label="Im Uhrzeigersinn drehen">
+              <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M20 12 A8 8 0 1 1 12 4" fill="none" stroke="currentColor" stroke-width="2.6" />
+                <path d="M11.6 0.6 L18 4 L11.6 7.4 Z" fill="currentColor" />
+              </svg>
+              <span class="label">Drehen</span>
+            </button>
+            <button class="btn btn-hold" type="button" data-action="hold" aria-label="Teil halten">
+              <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="3.5" y="3.5" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.4" />
+                <path d="M9 8v8M15 8v8M9 12h6" fill="none" stroke="currentColor" stroke-width="2.4" />
+              </svg>
+              <span class="label">Hold</span>
+            </button>
+            <button class="btn btn-hard" type="button" data-action="hard-drop" aria-label="Hard Drop">
+              <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 2 L19 10 H14.5 V14 H9.5 V10 H5 Z" fill="currentColor" />
+                <rect x="4" y="18" width="16" height="3" fill="currentColor" />
+              </svg>
+              <span class="label">Drop</span>
+            </button>
+          </div>
+          <div class="control-row control-row-bottom">
+            <button class="btn btn-move" type="button" data-action="left" aria-label="Nach links">
+              <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M18 4 L6 12 L18 20 Z" fill="currentColor" />
+              </svg>
+              <span class="label">Links</span>
+            </button>
+            <button class="btn btn-soft" type="button" data-action="soft-drop" aria-label="Soft Drop">
+              <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 6 H20 L12 19 Z" fill="currentColor" />
+              </svg>
+              <span class="label">Runter</span>
+            </button>
+            <button class="btn btn-move" type="button" data-action="right" aria-label="Nach rechts">
+              <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M6 4 L18 12 L6 20 Z" fill="currentColor" />
+              </svg>
+              <span class="label">Rechts</span>
+            </button>
+          </div>
+        </footer>
+      </main>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

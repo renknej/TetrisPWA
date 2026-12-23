@@ -1,0 +1,22 @@
+{
+  "name": "bauhaus-tetris",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Tetris PWA im Bauhaus-Stil der 1920er",
+  "scripts": {
+    "dev": "vite --host",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --host",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "icons": "node scripts/generate-icons.mjs"
+  },
+  "devDependencies": {
+    "sharp": "^0.34.0",
+    "typescript": "^5.9.0",
+    "vite": "^7.0.0",
+    "vite-plugin-pwa": "^1.0.0",
+    "vitest": "^3.2.0"
+  }
+}
