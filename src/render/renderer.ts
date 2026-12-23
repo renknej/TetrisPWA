@@ -2,7 +2,7 @@ import { COLS, HIDDEN_ROWS, VISIBLE_ROWS } from '../game/board';
 import type { GameEngine, PlacedPiece } from '../game/engine';
 import { PIECE_TYPES, shapeCells, type PieceType, type Rotation } from '../game/pieces';
 import { getPieceImage, PIECE_ART } from './pieceArt';
-import { PALETTE, PIECE_COLORS } from './theme';
+import { PALETTE } from './theme';
 
 interface CtxInfo {
   ctx: CanvasRenderingContext2D;
@@ -10,7 +10,7 @@ interface CtxInfo {
   h: number;
 }
 
-/** Zeichnet Spielfeld, Vorschau (Hold/Next) mit menschlichen Figuren auf Canvas. */
+/** Zeichnet Spielfeld, Vorschau (Hold/Next) mit den Original-Steinen aus der Bildtafel. */
 export class Renderer {
   private ctx: CanvasRenderingContext2D;
   private dpr = 1;
@@ -35,7 +35,7 @@ export class Renderer {
     if (!ctx) throw new Error('Canvas 2D wird nicht unterstützt');
     this.ctx = ctx;
 
-    // Figuren vorab anfordern, damit sie beim ersten Zeichnen bereit sind
+    // Sprites vorab anfordern, damit sie beim ersten Zeichnen bereit sind
     for (const type of PIECE_TYPES) getPieceImage(type);
 
     new ResizeObserver(() => this.resize()).observe(canvas);
@@ -73,6 +73,8 @@ export class Renderer {
     const { ctx, dpr } = this;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, this.width, this.height);
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
 
     const cell = this.cellSize;
     const bx = this.offsetX;
@@ -132,20 +134,19 @@ export class Renderer {
       // Ghost-Teil (Vorschau der Fallposition)
       const gy = engine.ghostY;
       if (gy !== cur.y) {
-        this.drawPieceAt(
+        this.drawSprite(
           ctx,
           cur.type,
           cur.rotation,
           bx + cur.x * cell,
           by + (gy - HIDDEN_ROWS) * cell,
           cell,
-          1,
-          true,
+          0.32,
         );
       }
 
       // Aktives Teil
-      this.drawPieceAt(
+      this.drawSprite(
         ctx,
         cur.type,
         cur.rotation,
@@ -153,7 +154,6 @@ export class Renderer {
         by + (cur.y - HIDDEN_ROWS) * cell,
         cell,
         1,
-        false,
       );
       ctx.restore();
     }
@@ -177,28 +177,12 @@ export class Renderer {
     originPy: number,
     cell: number,
     alpha = 1,
-    ghost = false,
   ): void {
-    const color = PIECE_COLORS[type];
-    const cells = shapeCells(type, rotation);
-    for (const [cx, cy] of cells) {
-      this.drawTile(ctx, originPx + cx * cell, originPy + cy * cell, cell, color, alpha, ghost);
-    }
-    if (ghost) {
-      this.drawFigure(ctx, type, rotation, originPx, originPy, cell, 0.34);
-    } else {
-      this.drawFigure(ctx, type, rotation, originPx, originPy, cell, alpha);
-    }
+    this.drawSprite(ctx, type, rotation, originPx, originPy, cell, alpha);
   }
 
   private drawPlacedPiece(piece: PlacedPiece, bx: number, by: number, cell: number): void {
     const ctx = this.ctx;
-    const color = PIECE_COLORS[piece.type];
-
-    for (const [cx, cy] of piece.cells) {
-      this.drawTile(ctx, bx + cx * cell, by + (cy - HIDDEN_ROWS) * cell, cell, color, 1, false);
-    }
-
     const originPx = bx + piece.x * cell;
     const originPy = by + (piece.y - HIDDEN_ROWS) * cell;
 
@@ -211,56 +195,12 @@ export class Renderer {
       ctx.roundRect(px, py, cell, cell, cell * 0.14);
     }
     ctx.clip();
-    this.drawFigure(ctx, piece.type, piece.rotation, originPx, originPy, cell, 1);
+    this.drawSprite(ctx, piece.type, piece.rotation, originPx, originPy, cell, 1);
     ctx.restore();
   }
 
-  /** Farbige, abgerundete Kachel (wie auf der Bildtafel). */
-  private drawTile(
-    ctx: CanvasRenderingContext2D,
-    px: number,
-    py: number,
-    size: number,
-    color: string,
-    alpha = 1,
-    ghost = false,
-  ): void {
-    const gap = Math.max(1, size * 0.045);
-    const x = px + gap / 2;
-    const y = py + gap / 2;
-    const s = size - gap;
-    const r = s * 0.15;
-
-    ctx.save();
-    ctx.globalAlpha = alpha;
-
-    if (ghost) {
-      ctx.beginPath();
-      ctx.roundRect(x, y, s, s, r);
-      ctx.globalAlpha = alpha * 0.16;
-      ctx.fillStyle = color;
-      ctx.fill();
-      ctx.globalAlpha = alpha * 0.5;
-      ctx.strokeStyle = PALETTE.ink;
-      ctx.lineWidth = Math.max(1, size * 0.04);
-      ctx.setLineDash([Math.max(2, size * 0.16), Math.max(2, size * 0.14)]);
-      ctx.stroke();
-      ctx.restore();
-      return;
-    }
-
-    ctx.beginPath();
-    ctx.roundRect(x, y, s, s, r);
-    ctx.fillStyle = color;
-    ctx.fill();
-    ctx.lineWidth = Math.max(1, size * 0.035);
-    ctx.strokeStyle = 'rgba(22, 22, 22, 0.5)';
-    ctx.stroke();
-    ctx.restore();
-  }
-
-  /** Zeichnet die menschliche Figur passend zu Stein, Rotation und Ursprung. */
-  private drawFigure(
+  /** Zeichnet das Original-Sprite passend zu Stein, Rotation und Ursprung. */
+  private drawSprite(
     ctx: CanvasRenderingContext2D,
     type: PieceType,
     rotation: Rotation,
@@ -328,6 +268,8 @@ export class Renderer {
     if (!ctx) return null;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, rect.width, rect.height);
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
     return { ctx, w: rect.width, h: rect.height };
   }
 
@@ -384,12 +326,12 @@ export class Renderer {
     }
     const cols = maxX - minX + 1;
     const rows = maxY - minY + 1;
-    const pad = Math.max(3, Math.min(w, h) * 0.12);
-    const cell = Math.min((w - pad * 2) / (cols + 0.35), (h - pad * 2) / (rows + 0.35));
-    const ox = x + (w - cols * cell) / 2 - minX * cell;
-    const oy = y + (h - rows * cell) / 2 - minY * cell;
+    const pad = Math.max(2, Math.min(w, h) * 0.08);
+    const cell = Math.min((w - pad * 2) / cols, (h - pad * 2) / rows);
+    const ox = x + (w - cols * cell) / 2;
+    const oy = y + (h - rows * cell) / 2;
 
-    // Kacheln + Figur; Ursprung ist die linke obere Ecke der Bounding-Box
-    this.drawPieceAt(ctx, type, 0, ox + minX * cell, oy + minY * cell, cell, 1, false);
+    // Ursprung ist die linke obere Ecke der Bounding-Box; drawSprite berücksichtigt minX/minY
+    this.drawPieceAt(ctx, type, 0, ox, oy, cell, 1);
   }
 }
