@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 200">
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Beine -->
+    <path d="M140 126 L128 184" stroke="#2B221C" stroke-width="21"/>
+    <path d="M160 126 L172 184" stroke="#2B221C" stroke-width="21"/>
+    <path d="M140 126 L128 184" stroke="#EFD9B8" stroke-width="16.5"/>
+    <path d="M160 126 L172 184" stroke="#EFD9B8" stroke-width="16.5"/>
+    <!-- Füße -->
+    <path d="M128 186 L114 189" stroke="#2B221C" stroke-width="16"/>
+    <path d="M172 186 L186 189" stroke="#2B221C" stroke-width="16"/>
+    <path d="M128 186 L114 189" stroke="#EFD9B8" stroke-width="12"/>
+    <path d="M172 186 L186 189" stroke="#EFD9B8" stroke-width="12"/>
+    <!-- Arme -->
+    <path d="M132 68 L26 60" stroke="#2B221C" stroke-width="19"/>
+    <path d="M168 68 L274 60" stroke="#2B221C" stroke-width="19"/>
+    <path d="M132 68 L30 60" stroke="#EFD9B8" stroke-width="15"/>
+    <path d="M168 68 L270 60" stroke="#EFD9B8" stroke-width="15"/>
+    <circle cx="23" cy="60" r="9" fill="#EFD9B8" stroke="#2B221C" stroke-width="3"/>
+    <circle cx="277" cy="60" r="9" fill="#EFD9B8" stroke="#2B221C" stroke-width="3"/>
+    <!-- Torso -->
+    <path d="M150 70 L150 94" stroke="#2B221C" stroke-width="42"/>
+    <path d="M150 94 L150 128" stroke="#2B221C" stroke-width="35"/>
+    <path d="M150 70 L150 94" stroke="#EFD9B8" stroke-width="37"/>
+    <path d="M150 94 L150 128" stroke="#EFD9B8" stroke-width="30"/>
+    <!-- Hals -->
+    <path d="M150 48 L150 74" stroke="#2B221C" stroke-width="17"/>
+    <path d="M150 48 L150 74" stroke="#EFD9B8" stroke-width="13"/>
+    <!-- Kopf -->
+    <ellipse cx="150" cy="37" rx="17" ry="20" fill="#EFD9B8" stroke="#2B221C" stroke-width="3.2"/>
+    <!-- Haare -->
+    <path d="M133 35 C 131 13, 169 11, 167 35 C 160 24, 143 24, 133 35 Z" fill="#6B4630" stroke="#2B221C" stroke-width="2.6"/>
+    <!-- Details -->
+    <path d="M150 102 L150 116" stroke="#B99B72" stroke-width="2.6" opacity="0.85"/>
+    <path d="M142 78 C 146 82, 154 82, 158 78" stroke="#CDB089" stroke-width="2.4" opacity="0.9"/>
+  </g>
+</svg>

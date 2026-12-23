@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 100">
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Arme über Kopf nach links gestreckt -->
+    <path d="M100 42 C 74 36, 46 34, 20 36" stroke="#2B221C" stroke-width="18"/>
+    <path d="M100 60 C 74 64, 46 64, 20 62" stroke="#2B221C" stroke-width="18"/>
+    <path d="M100 42 C 74 36, 46 34, 22 36" stroke="#EFD9B8" stroke-width="14"/>
+    <path d="M100 60 C 74 64, 46 64, 22 62" stroke="#EFD9B8" stroke-width="14"/>
+    <!-- Torso -->
+    <path d="M102 51 L168 51" stroke="#2B221C" stroke-width="42"/>
+    <path d="M168 51 L232 50" stroke="#2B221C" stroke-width="35"/>
+    <path d="M102 51 L168 51" stroke="#EFD9B8" stroke-width="37"/>
+    <path d="M168 51 L232 50" stroke="#EFD9B8" stroke-width="30"/>
+    <!-- Beine -->
+    <path d="M230 43 C 282 40, 334 38, 382 38" stroke="#2B221C" stroke-width="21"/>
+    <path d="M230 57 C 282 58, 334 60, 382 62" stroke="#2B221C" stroke-width="21"/>
+    <path d="M230 43 C 282 40, 334 38, 380 38" stroke="#EFD9B8" stroke-width="17"/>
+    <path d="M230 57 C 282 58, 334 60, 380 62" stroke="#EFD9B8" stroke-width="17"/>
+    <!-- Füße / Zehen -->
+    <path d="M382 38 L396 35" stroke="#2B221C" stroke-width="13"/>
+    <path d="M382 62 L396 65" stroke="#2B221C" stroke-width="13"/>
+    <path d="M382 38 L395 35" stroke="#EFD9B8" stroke-width="9"/>
+    <path d="M382 62 L395 65" stroke="#EFD9B8" stroke-width="9"/>
+    <!-- Hals -->
+    <path d="M92 51 L108 51" stroke="#2B221C" stroke-width="17"/>
+    <path d="M92 51 L108 51" stroke="#EFD9B8" stroke-width="13"/>
+    <!-- Kopf -->
+    <ellipse cx="76" cy="51" rx="17" ry="19" fill="#EFD9B8" stroke="#2B221C" stroke-width="3.2"/>
+    <!-- Haare -->
+    <path d="M60 48 C 58 28, 90 26, 92 46 C 86 36, 70 36, 60 48 Z" fill="#6B4630" stroke="#2B221C" stroke-width="2.6"/>
+    <!-- Details -->
+    <path d="M170 56 L182 56" stroke="#B99B72" stroke-width="2.4" opacity="0.85"/>
+  </g>
+</svg>

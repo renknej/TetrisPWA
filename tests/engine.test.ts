@@ -145,6 +145,27 @@ describe('Line Clears & Scoring', () => {
     expect(engine.board.every((r) => r.every((c) => c === null))).toBe(true);
   });
 
+  it('führt gesetzte Steine beim Zeilen-Clear korrekt mit', () => {
+    const { engine } = collect();
+    engine.start(1);
+    engine.board = engine.board.map((r) => r.map(() => null));
+    fillRow(engine, ROWS - 1, [8]);
+    engine.current = { type: 'I', rotation: 1, x: 6, y: ROWS - 4 };
+    engine.hardDrop();
+    expect(engine.placedPieces).toHaveLength(1);
+    advance(engine, 0.2);
+    expect(engine.placedPieces).toHaveLength(1);
+    const piece = engine.placedPieces[0];
+    expect(piece.type).toBe('I');
+    expect(piece.rotation).toBe(1);
+    expect(piece.cells).toEqual([
+      [8, ROWS - 3],
+      [8, ROWS - 2],
+      [8, ROWS - 1],
+    ]);
+    expect(piece.y).toBe(ROWS - 3);
+  });
+
   it('Level steigt alle 10 Reihen', () => {
     expect(levelForLines(0)).toBe(1);
     expect(levelForLines(9)).toBe(1);

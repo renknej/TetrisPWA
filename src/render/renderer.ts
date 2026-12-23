@@ -1,6 +1,7 @@
-import { COLS, HIDDEN_ROWS, ROWS, VISIBLE_ROWS } from '../game/board';
-import type { GameEngine } from '../game/engine';
-import { shapeCells, type PieceType } from '../game/pieces';
+import { COLS, HIDDEN_ROWS, VISIBLE_ROWS } from '../game/board';
+import type { GameEngine, PlacedPiece } from '../game/engine';
+import { PIECE_TYPES, shapeCells, type PieceType, type Rotation } from '../game/pieces';
+import { getPieceImage, PIECE_ART } from './pieceArt';
 import { PALETTE, PIECE_COLORS } from './theme';
 
 interface CtxInfo {
@@ -9,7 +10,7 @@ interface CtxInfo {
   h: number;
 }
 
-/** Zeichnet Spielfeld, Vorschau (Hold/Next) im Bauhaus-Stil auf Canvas. */
+/** Zeichnet Spielfeld, Vorschau (Hold/Next) mit menschlichen Figuren auf Canvas. */
 export class Renderer {
   private ctx: CanvasRenderingContext2D;
   private dpr = 1;
@@ -21,7 +22,9 @@ export class Renderer {
   /** Kantenlänge einer Zelle in CSS-Pixeln (für Gesten-Schwellen). */
   cellSize = 24;
 
-  private readonly desktopQuery = window.matchMedia('(orientation: landscape) and (min-width: 640px)');
+  private readonly landscapeQuery = window.matchMedia('(orientation: landscape) and (min-width: 640px)');
+  private lastHold: PieceType | null = null;
+  private lastNext = '';
 
   constructor(
     private readonly canvas: HTMLCanvasElement,
@@ -32,16 +35,17 @@ export class Renderer {
     if (!ctx) throw new Error('Canvas 2D wird nicht unterstützt');
     this.ctx = ctx;
 
+    // Figuren vorab anfordern, damit sie beim ersten Zeichnen bereit sind
+    for (const type of PIECE_TYPES) getPieceImage(type);
+
     new ResizeObserver(() => this.resize()).observe(canvas);
     new ResizeObserver(() => this.drawPreviews(this.lastEngine)).observe(holdCanvas);
     new ResizeObserver(() => this.drawPreviews(this.lastEngine)).observe(nextCanvas);
     window.addEventListener('resize', () => this.resize());
-    this.desktopQuery.addEventListener('change', () => this.drawPreviews(this.lastEngine));
+    this.landscapeQuery.addEventListener('change', () => this.drawPreviews(this.lastEngine));
   }
 
   private lastEngine: GameEngine | null = null;
-  private lastHold: PieceType | null = null;
-  private lastNext: string = '';
 
   resize(): void {
     const rect = this.canvas.getBoundingClientRect();
@@ -95,13 +99,15 @@ export class Renderer {
     }
     ctx.stroke();
 
-    // Gesetzte Blöcke
-    for (let y = HIDDEN_ROWS; y < ROWS; y++) {
-      for (let x = 0; x < COLS; x++) {
-        const type = engine.board[y][x];
-        if (type) this.drawBlock(ctx, bx + x * cell, by + (y - HIDDEN_ROWS) * cell, cell, PIECE_COLORS[type]);
-      }
+    // Gesetzte Steine (Figur über die verbliebenen Kacheln geclippt)
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(bx, by, bw, bh);
+    ctx.clip();
+    for (const piece of engine.placedPieces) {
+      this.drawPlacedPiece(piece, bx, by, cell);
     }
+    ctx.restore();
 
     // Aufblitzen voller Reihen während der Clear-Animation
     if (engine.phase === 'clearing' && engine.clearingRows.length > 0) {
@@ -118,27 +124,38 @@ export class Renderer {
 
     const cur = engine.current;
     if (cur) {
-      const cells = shapeCells(cur.type, cur.rotation);
-      const color = PIECE_COLORS[cur.type];
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(bx, by, bw, bh);
+      ctx.clip();
 
-      // Ghost-Teil
+      // Ghost-Teil (Vorschau der Fallposition)
       const gy = engine.ghostY;
       if (gy !== cur.y) {
-        ctx.save();
-        for (const [cx, cy] of cells) {
-          const y = gy + cy - HIDDEN_ROWS;
-          if (y < 0) continue;
-          this.drawBlock(ctx, bx + (cur.x + cx) * cell, by + y * cell, cell, color, true);
-        }
-        ctx.restore();
+        this.drawPieceAt(
+          ctx,
+          cur.type,
+          cur.rotation,
+          bx + cur.x * cell,
+          by + (gy - HIDDEN_ROWS) * cell,
+          cell,
+          1,
+          true,
+        );
       }
 
       // Aktives Teil
-      for (const [cx, cy] of cells) {
-        const y = cur.y + cy - HIDDEN_ROWS;
-        if (y < 0) continue;
-        this.drawBlock(ctx, bx + (cur.x + cx) * cell, by + y * cell, cell, color);
-      }
+      this.drawPieceAt(
+        ctx,
+        cur.type,
+        cur.rotation,
+        bx + cur.x * cell,
+        by + (cur.y - HIDDEN_ROWS) * cell,
+        cell,
+        1,
+        false,
+      );
+      ctx.restore();
     }
 
     // Rahmen
@@ -149,10 +166,143 @@ export class Renderer {
     this.drawPreviews(engine);
   }
 
+  // ------------------------------------------------------------ Steine zeichnen
+
+  /** Zeichnet einen Stein an Pixel-Ursprung (linke obere Ecke der Bounding-Box). */
+  private drawPieceAt(
+    ctx: CanvasRenderingContext2D,
+    type: PieceType,
+    rotation: Rotation,
+    originPx: number,
+    originPy: number,
+    cell: number,
+    alpha = 1,
+    ghost = false,
+  ): void {
+    const color = PIECE_COLORS[type];
+    const cells = shapeCells(type, rotation);
+    for (const [cx, cy] of cells) {
+      this.drawTile(ctx, originPx + cx * cell, originPy + cy * cell, cell, color, alpha, ghost);
+    }
+    if (ghost) {
+      this.drawFigure(ctx, type, rotation, originPx, originPy, cell, 0.34);
+    } else {
+      this.drawFigure(ctx, type, rotation, originPx, originPy, cell, alpha);
+    }
+  }
+
+  private drawPlacedPiece(piece: PlacedPiece, bx: number, by: number, cell: number): void {
+    const ctx = this.ctx;
+    const color = PIECE_COLORS[piece.type];
+
+    for (const [cx, cy] of piece.cells) {
+      this.drawTile(ctx, bx + cx * cell, by + (cy - HIDDEN_ROWS) * cell, cell, color, 1, false);
+    }
+
+    const originPx = bx + piece.x * cell;
+    const originPy = by + (piece.y - HIDDEN_ROWS) * cell;
+
+    // Figur nur innerhalb der noch vorhandenen Kacheln dieses Steins zeigen
+    ctx.save();
+    ctx.beginPath();
+    for (const [cx, cy] of piece.cells) {
+      const px = bx + cx * cell;
+      const py = by + (cy - HIDDEN_ROWS) * cell;
+      ctx.roundRect(px, py, cell, cell, cell * 0.14);
+    }
+    ctx.clip();
+    this.drawFigure(ctx, piece.type, piece.rotation, originPx, originPy, cell, 1);
+    ctx.restore();
+  }
+
+  /** Farbige, abgerundete Kachel (wie auf der Bildtafel). */
+  private drawTile(
+    ctx: CanvasRenderingContext2D,
+    px: number,
+    py: number,
+    size: number,
+    color: string,
+    alpha = 1,
+    ghost = false,
+  ): void {
+    const gap = Math.max(1, size * 0.045);
+    const x = px + gap / 2;
+    const y = py + gap / 2;
+    const s = size - gap;
+    const r = s * 0.15;
+
+    ctx.save();
+    ctx.globalAlpha = alpha;
+
+    if (ghost) {
+      ctx.beginPath();
+      ctx.roundRect(x, y, s, s, r);
+      ctx.globalAlpha = alpha * 0.16;
+      ctx.fillStyle = color;
+      ctx.fill();
+      ctx.globalAlpha = alpha * 0.5;
+      ctx.strokeStyle = PALETTE.ink;
+      ctx.lineWidth = Math.max(1, size * 0.04);
+      ctx.setLineDash([Math.max(2, size * 0.16), Math.max(2, size * 0.14)]);
+      ctx.stroke();
+      ctx.restore();
+      return;
+    }
+
+    ctx.beginPath();
+    ctx.roundRect(x, y, s, s, r);
+    ctx.fillStyle = color;
+    ctx.fill();
+    ctx.lineWidth = Math.max(1, size * 0.035);
+    ctx.strokeStyle = 'rgba(22, 22, 22, 0.5)';
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  /** Zeichnet die menschliche Figur passend zu Stein, Rotation und Ursprung. */
+  private drawFigure(
+    ctx: CanvasRenderingContext2D,
+    type: PieceType,
+    rotation: Rotation,
+    originPx: number,
+    originPy: number,
+    cell: number,
+    alpha = 1,
+  ): void {
+    const img = getPieceImage(type);
+    if (!img) return;
+    const art = PIECE_ART[type];
+
+    const cells = shapeCells(type, rotation);
+    let minX = Infinity;
+    let maxX = -Infinity;
+    let minY = Infinity;
+    let maxY = -Infinity;
+    for (const [cx, cy] of cells) {
+      minX = Math.min(minX, cx);
+      maxX = Math.max(maxX, cx);
+      minY = Math.min(minY, cy);
+      maxY = Math.max(maxY, cy);
+    }
+    const w = maxX - minX + 1;
+    const h = maxY - minY + 1;
+    const cx = originPx + (minX + w / 2) * cell;
+    const cy = originPy + (minY + h / 2) * cell;
+
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.translate(cx, cy);
+    ctx.rotate((rotation * Math.PI) / 2);
+    ctx.drawImage(img, -(art.w * cell) / 2, -(art.h * cell) / 2, art.w * cell, art.h * cell);
+    ctx.restore();
+  }
+
+  // ----------------------------------------------------------------- Vorschau
+
   /** Zeichnet Hold- und Next-Vorschau (nur neu, wenn sich etwas geändert hat). */
   drawPreviews(engine: GameEngine | null): void {
     if (!engine) return;
-    const layout: 'row' | 'col' = this.desktopQuery.matches ? 'col' : 'row';
+    const layout: 'row' | 'col' = this.landscapeQuery.matches ? 'col' : 'row';
     const nextKey = `${engine.nextPieces.join('')}|${layout}`;
     if (engine.hold !== this.lastHold) {
       this.lastHold = engine.hold;
@@ -213,7 +363,14 @@ export class Renderer {
     });
   }
 
-  private drawPieceCentered(ctx: CanvasRenderingContext2D, type: PieceType, x: number, y: number, w: number, h: number): void {
+  private drawPieceCentered(
+    ctx: CanvasRenderingContext2D,
+    type: PieceType,
+    x: number,
+    y: number,
+    w: number,
+    h: number,
+  ): void {
     const cells = shapeCells(type, 0);
     let minX = Infinity;
     let maxX = -Infinity;
@@ -231,44 +388,8 @@ export class Renderer {
     const cell = Math.min((w - pad * 2) / (cols + 0.35), (h - pad * 2) / (rows + 0.35));
     const ox = x + (w - cols * cell) / 2 - minX * cell;
     const oy = y + (h - rows * cell) / 2 - minY * cell;
-    for (const [cx, cy] of cells) {
-      this.drawBlock(ctx, ox + cx * cell, oy + cy * cell, cell, PIECE_COLORS[type], false, 0.18);
-    }
-  }
 
-  private drawBlock(ctx: CanvasRenderingContext2D, px: number, py: number, size: number, color: string, outlineOnly = false, gapRatio = 0.055): void {
-    const gap = Math.max(1, size * gapRatio);
-    const x = px + gap / 2;
-    const y = py + gap / 2;
-    const s = size - gap;
-    const lw = Math.max(1.2, size * 0.07);
-
-    if (outlineOnly) {
-      const lwG = Math.max(1.2, size * 0.055);
-      ctx.save();
-      ctx.globalAlpha = 0.22;
-      ctx.fillStyle = color;
-      ctx.fillRect(x, y, s, s);
-      ctx.restore();
-      ctx.save();
-      ctx.strokeStyle = PALETTE.ink;
-      ctx.globalAlpha = 0.55;
-      ctx.lineWidth = lwG;
-      ctx.setLineDash([Math.max(2, size * 0.16), Math.max(2, size * 0.16)]);
-      ctx.strokeRect(x + lwG / 2, y + lwG / 2, s - lwG, s - lwG);
-      ctx.restore();
-      return;
-    }
-
-    ctx.fillStyle = color;
-    ctx.fillRect(x, y, s, s);
-
-    // Feine Papier-"Schnittkante" oben/links für den Druck-Look
-    ctx.fillStyle = 'rgba(248, 243, 232, 0.28)';
-    ctx.fillRect(x + lw, y + lw, s - lw * 2, Math.max(1, lw * 0.7));
-
-    ctx.strokeStyle = PALETTE.ink;
-    ctx.lineWidth = lw;
-    ctx.strokeRect(x + lw / 2, y + lw / 2, s - lw, s - lw);
+    // Kacheln + Figur; Ursprung ist die linke obere Ecke der Bounding-Box
+    this.drawPieceAt(ctx, type, 0, ox + minX * cell, oy + minY * cell, cell, 1, false);
   }
 }

@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 200">
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Hinteres Bein -->
+    <path d="M138 112 C 114 110, 92 114, 76 124 C 62 136, 52 152, 44 166" stroke="#2B221C" stroke-width="25"/>
+    <path d="M138 112 C 114 110, 92 114, 76 124 C 62 136, 52 152, 46 164" stroke="#DDC29A" stroke-width="20.5"/>
+    <!-- Hinterer Arm -->
+    <path d="M216 82 C 242 106, 262 136, 274 160" stroke="#2B221C" stroke-width="19"/>
+    <path d="M216 82 C 242 106, 262 136, 272 158" stroke="#DDC29A" stroke-width="15"/>
+    <circle cx="276" cy="165" r="8.5" fill="#DDC29A" stroke="#2B221C" stroke-width="3"/>
+    <!-- Torso -->
+    <path d="M212 84 C 188 96, 160 108, 134 118" stroke="#2B221C" stroke-width="44"/>
+    <path d="M212 84 C 188 96, 160 108, 134 118" stroke="#EFD9B8" stroke-width="39"/>
+    <!-- Vorderes Bein -->
+    <path d="M132 126 C 112 130, 88 134, 72 144 C 58 154, 48 166, 40 178" stroke="#2B221C" stroke-width="26"/>
+    <path d="M132 126 C 112 130, 88 134, 72 144 C 58 154, 48 166, 42 176" stroke="#EFD9B8" stroke-width="21.5"/>
+    <!-- Fuß -->
+    <path d="M46 170 L32 186" stroke="#2B221C" stroke-width="15"/>
+    <path d="M46 170 L33 185" stroke="#EFD9B8" stroke-width="11"/>
+    <!-- Vorderer Arm -->
+    <path d="M202 94 C 222 122, 240 148, 254 170" stroke="#2B221C" stroke-width="19"/>
+    <path d="M202 94 C 222 122, 240 148, 252 168" stroke="#EFD9B8" stroke-width="15"/>
+    <circle cx="255" cy="174" r="8.5" fill="#EFD9B8" stroke="#2B221C" stroke-width="3"/>
+    <!-- Haarknoten -->
+    <circle cx="254" cy="40" r="9" fill="#6B4630" stroke="#2B221C" stroke-width="3"/>
+    <!-- Kopf -->
+    <circle cx="232" cy="58" r="21" fill="#EFD9B8" stroke="#2B221C" stroke-width="3.4"/>
+    <!-- Haare -->
+    <path d="M252 54 C 254 30, 214 28, 211 52 C 220 40, 240 40, 252 54 Z" fill="#6B4630" stroke="#2B221C" stroke-width="2.8"/>
+    <!-- Details -->
+    <path d="M172 104 C 162 108, 152 112, 144 116" stroke="#CDB089" stroke-width="2.6" opacity="0.9"/>
+  </g>
+</svg>

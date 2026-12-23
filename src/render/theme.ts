@@ -16,14 +16,15 @@ export const PALETTE = {
   violet: '#7A4E9E',
 } as const;
 
+/** Farbige Kacheln der Figuren – angelehnt an die Bildtafel (Pastelltöne). */
 export const PIECE_COLORS: Record<PieceType, string> = {
-  I: PALETTE.blue,
-  O: PALETTE.yellow,
-  T: PALETTE.red,
-  S: PALETTE.teal,
-  Z: PALETTE.orange,
-  J: PALETTE.indigo,
-  L: PALETTE.violet,
+  I: '#5FA8D3',
+  O: '#F2C230',
+  T: '#E15B4E',
+  S: '#8FBF6A',
+  Z: '#E88C3A',
+  J: '#3D6FB5',
+  L: '#A974C4',
 };
 
 export function isLightColor(hex: string): boolean {

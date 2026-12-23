@@ -13,6 +13,7 @@ Tetris als installierbare PWA (Progressive Web App) im Stil des Bauhaus der 1920
 - Installierbar als PWA, offline spielbar (Service Worker via Workbox), Icons und Manifest inklusive
 - Klang über WebAudio-Synth (abschaltbar), dezente Haptik auf Android
 - Bauhaus-Designsystem: Papier & Tinte, Primärfarben Rot/Gelb/Blau, Jost (Futura-nah), klare Linien und Formen
+- Spielsteine als menschliche Figuren: sieben eigene Illustrationen (gestreckt, eingerollt, T-Pose, aufgestützt …) auf farbigen Kacheln, die sich mit dem Stein mitdrehen
 
 ## Steuerung
 
@@ -66,8 +67,9 @@ src/
     scoring.ts       Gravitation, Level, Punkte, T-Spin/B2B/Combo
     engine.ts        Zustandsmaschine (start, update, rotate, hardDrop, hold, pause)
   render/
-    theme.ts         Bauhaus-Palette und Teilfarben
-    renderer.ts      Canvas-Rendering für Feld, Ghost, Clear-Animation, Hold/Next
+    theme.ts         Bauhaus-Palette und Kachelfarben
+    pieceArt.ts      Laden der Figuren-SVGs (src/assets/pieces/*.svg)
+    renderer.ts      Canvas-Rendering: Kacheln + Figuren, Ghost, Clear-Animation, Hold/Next
   input/
     keyboard.ts      Tastatur (Desktop)
     touch.ts         Gesten auf dem Spielfeld (Tippen, langes Tippen, Ziehen)
@@ -97,3 +99,4 @@ Einmalig in den Repository-Einstellungen nötig: **Settings → Pages → Build 
 
 - Schrift: [Jost](https://fonts.google.com/specimen/Jost) von Owen Earl – SIL Open Font License 1.1, lokal eingebunden unter `src/assets/fonts/`.
 - Gestaltung: inspiriert von der Bauhaus-Bewegung (1919–1933) – Form folgt Funktion, Primärfarben, konstruktive Geometrie.
+- Spielstein-Figuren: eigene SVG-Illustrationen unter `src/assets/pieces/` – je eine Pose pro Tetromino, die beim Drehen mitrotiert und bei gesetzten Steinen über die verbliebenen Kacheln geclippt wird.

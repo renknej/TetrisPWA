@@ -21,6 +21,16 @@ export interface ActivePiece {
   y: number;
 }
 
+export interface PlacedPiece {
+  type: PieceType;
+  rotation: Rotation;
+  /** Ursprung (linke obere Ecke der Bounding-Box) in Board-Koordinaten. */
+  x: number;
+  y: number;
+  /** Absolute Board-Zellen, die noch zum Stein gehören. */
+  cells: Cell[];
+}
+
 export interface InputState {
   left: boolean;
   right: boolean;
@@ -57,6 +67,7 @@ const NEXT_COUNT = 5;
 
 export class GameEngine {
   board: Board = createBoard();
+  placedPieces: PlacedPiece[] = [];
   current: ActivePiece | null = null;
   queue: PieceType[] = [];
   hold: PieceType | null = null;
@@ -89,6 +100,7 @@ export class GameEngine {
   start(seed: number = Date.now()): void {
     this.rng = mulberry32(seed);
     this.board = createBoard();
+    this.placedPieces = [];
     this.queue = [];
     this.fillQueue();
     this.hold = null;
@@ -362,6 +374,7 @@ export class GameEngine {
     const cells = shapeCells(cur.type, cur.rotation);
     const tspin = this.detectTSpin();
     let lockedAboveField = true;
+    const absCells: Cell[] = cells.map(([cx, cy]) => [cur.x + cx, cur.y + cy] as const);
 
     for (const [cx, cy] of cells) {
       const x = cur.x + cx;
@@ -370,6 +383,14 @@ export class GameEngine {
       this.board[y][x] = cur.type;
       if (y >= HIDDEN_ROWS) lockedAboveField = false;
     }
+
+    this.placedPieces.push({
+      type: cur.type,
+      rotation: cur.rotation,
+      x: cur.x,
+      y: cur.y,
+      cells: absCells,
+    });
 
     this.current = null;
     this.lastActionRotate = false;
@@ -400,6 +421,18 @@ export class GameEngine {
     const rows = [...this.clearingRows];
     const tspin = this.pendingTSpin;
     clearRows(this.board, rows);
+
+    // Gesetzte Steine mitreißen: volle Reihen entfernen, Rest nach unten schieben
+    const clearedRows = [...rows].sort((a, b) => a - b);
+    const shiftFor = (y: number) => clearedRows.filter((r) => r > y).length;
+    this.placedPieces = this.placedPieces
+      .map((piece) => {
+        const remaining = piece.cells
+          .filter(([, y]) => !clearedRows.includes(y))
+          .map(([x, y]) => [x, y + shiftFor(y)] as const);
+        return { ...piece, y: piece.y + shiftFor(piece.y), cells: remaining };
+      })
+      .filter((piece) => piece.cells.length > 0);
 
     this.pendingTSpin = 'none';
     this.clearingRows = [];
